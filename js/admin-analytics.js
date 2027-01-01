@@ -213,13 +213,36 @@ function calculateStats(users, products, orders, reviews, payouts) {
     });
   });
 
-  let pendingPayoutTotal = 0;
+  // Still owed = what each seller earned on verified orders minus what was paid.
+  const owedBySeller = {};
+
+  orders.forEach((order) => {
+    if (order.paymentStatus !== "verified") return;
+
+    (order.items || []).forEach((item) => {
+      if (!item.sellerId) return;
+
+      const quantity = Math.max(1, Number(item.quantity || 1));
+      const buyerPrice = Number(item.buyerPrice || item.price || 0);
+      const sellerPrice = Number(item.sellerPrice || 0) || buyerPrice / 1.1;
+
+      owedBySeller[item.sellerId] =
+        (owedBySeller[item.sellerId] || 0) + sellerPrice * quantity;
+    });
+  });
 
   payouts.forEach((payout) => {
-    if (payout.status === "pending" || payout.paid !== true) {
-      pendingPayoutTotal += Number(payout.amount || payout.total || 0);
+    const status = String(payout.status || "paid").toLowerCase();
+
+    if (status === "paid" && owedBySeller[payout.sellerId] !== undefined) {
+      owedBySeller[payout.sellerId] -= Number(payout.amount || 0);
     }
   });
+
+  const pendingPayoutTotal = Object.values(owedBySeller).reduce(
+    (sum, amount) => sum + Math.max(0, amount),
+    0
+  );
 
   const sellerRevenueList = Object.entries(sellerRevenueMap)
     .map(([sellerId, amount]) => ({

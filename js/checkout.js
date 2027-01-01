@@ -2648,6 +2648,12 @@ function getFriendlyCheckoutError(
 function showCheckoutMessage(message) {
   if (checkoutMessage) {
     checkoutMessage.textContent = message || "";
+
+    // The message sits below the payment box: bring it on screen, otherwise
+    // the order button looks dead.
+    if (message) {
+      checkoutMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
 }
 
