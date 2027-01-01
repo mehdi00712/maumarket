@@ -14,9 +14,9 @@ h1,h2,h3{font-family:Figtree,Arial,sans-serif !important;color:var(--ink);font-w
 :focus-visible{outline:3px solid #2f9c86 !important;outline-offset:2px !important}
 
 /* Buttons: one solid, one outline */
-button:not(.mm-icon-btn,.mm-side-close,.mm-mobile-link,.link-button,.password-toggle,.product-rating-button,[class*="banner"],[class*="thumb"],.category-icon-card,[class*="option"],[class*="size"],[class*="colour"],[role="tab"],[data-seller-page]),
+button:not(.gm-style *,.mm-icon-btn,.mm-side-close,.mm-mobile-link,.link-button,.password-toggle,.product-rating-button,[class*="banner"],[class*="thumb"],.category-icon-card,[class*="option"],[class*="size"],[class*="colour"],[role="tab"],[data-seller-page]),
 .btn{min-height:46px;border-radius:8px !important;background:var(--violet) !important;color:#fff !important;font-weight:650 !important;box-shadow:none !important;border:1px solid var(--violet) !important}
-button:not(:disabled):hover,.btn:hover{transform:none !important;box-shadow:none !important}
+button:not(:disabled,.gm-style *):hover,.btn:hover{transform:none !important;box-shadow:none !important}
 .btn:hover{background:var(--violet-dark) !important}
 .secondary-btn.secondary-btn.secondary-btn.secondary-btn,.btn-outline{min-height:46px;border-radius:8px !important;background:#fff !important;color:var(--violet) !important;border:1px solid var(--line) !important;box-shadow:none !important;font-weight:650 !important}
 .secondary-btn:hover{border-color:var(--violet) !important;transform:none !important}
@@ -282,3 +282,5 @@ body:has(.home2) #mmMobileSearch.mm-mobile-search-wrap{display:none !important}
 .home2-sell p{color:var(--soft)}
 .home2-sell .btn{background:var(--violet) !important;border-color:var(--violet) !important;color:#fff !important}
 #mmMobileSearch.mm-mobile-search-wrap form.mm-mobile-search{border-radius:8px !important;box-shadow:none !important}
+
+.selected-location-status.is-set{background:#e3f1ec !important;color:#0b5d4e !important}
