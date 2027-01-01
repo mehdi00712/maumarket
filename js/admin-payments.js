@@ -16,7 +16,8 @@ import {
 const paymentsList = document.getElementById("paymentsList");
 
 const paymentSearchInput = document.getElementById("paymentSearchInput");
-const paymentStatusFilter = document.getElementById("paymentStatusFilter");
+const paymentTabs = Array.from(document.querySelectorAll("[data-payment-tab]"));
+let activePaymentTab = null;
 const paymentDateFilter = document.getElementById("paymentDateFilter");
 const clearPaymentFiltersBtn = document.getElementById("clearPaymentFiltersBtn");
 const refreshPaymentsBtn = document.getElementById("refreshPaymentsBtn");
@@ -74,12 +75,15 @@ onAuthStateChanged(auth, async (user) => {
 
 function bindPaymentEvents() {
   paymentSearchInput?.addEventListener("input", applyPaymentFilters);
-  paymentStatusFilter?.addEventListener("change", applyPaymentFilters);
+  paymentTabs.forEach((tab) => tab.addEventListener("click", () => {
+    activePaymentTab = tab.dataset.paymentTab;
+    applyPaymentFilters();
+  }));
   paymentDateFilter?.addEventListener("change", applyPaymentFilters);
 
   clearPaymentFiltersBtn?.addEventListener("click", () => {
     if (paymentSearchInput) paymentSearchInput.value = "";
-    if (paymentStatusFilter) paymentStatusFilter.value = "";
+    activePaymentTab = "";
     if (paymentDateFilter) paymentDateFilter.value = "";
     applyPaymentFilters();
   });
@@ -154,7 +158,20 @@ function isPaymentOrder(order) {
 
 function applyPaymentFilters() {
   const search = normalize(paymentSearchInput?.value || "");
-  const status = paymentStatusFilter?.value || "";
+
+  // Open on the payments that still need a decision, if there are any.
+  if (activePaymentTab === null) {
+    activePaymentTab = allPayments.some((order) => order.paymentStatus === "submitted")
+      ? "submitted"
+      : "";
+  }
+
+  const status = activePaymentTab;
+
+  paymentTabs.forEach((tab) => {
+    tab.setAttribute("aria-selected", String(tab.dataset.paymentTab === status));
+  });
+
   const date = paymentDateFilter?.value || "";
 
   filteredPayments = allPayments.filter((order) => {
@@ -206,7 +223,8 @@ function updatePaymentStats() {
   if (verifiedRevenueTotal) verifiedRevenueTotal.textContent = `Rs ${formatMoney(verifiedRevenue)}`;
 
   if (paymentResultCount) {
-    paymentResultCount.textContent = `${filteredPayments.length} payment record(s) found`;
+    paymentResultCount.textContent =
+      `${filteredPayments.length} payment${filteredPayments.length === 1 ? "" : "s"} shown`;
   }
 }
 
@@ -216,8 +234,8 @@ function renderPayments(orders) {
   if (orders.length === 0) {
     paymentsList.innerHTML = `
       <div class="payment-empty-state">
-        <h3>No payments found</h3>
-        <p>No payment records match your current filters.</p>
+        <h3>${activePaymentTab === "submitted" ? "Nothing to check" : "No payments here"}</h3>
+        <p>${activePaymentTab === "submitted" ? "New payments will appear here." : "Try another tab or clear the search."}</p>
       </div>
     `;
     return;
@@ -308,157 +326,83 @@ function paymentCardHtml(order) {
     `;
   }).join("");
 
+  const waiting = status === "submitted";
+  const total = `Rs ${formatMoney(order.grandTotal || 0)}`;
+  const itemSummary = (order.items || [])
+    .map((item) => `${Number(item.quantity || 1)} × ${item.title || "Item"}`)
+    .join(", ");
+
   return `
-    <article class="payment-record-card">
+    <article class="work-card pay-card ${waiting ? "needs-action" : ""}">
 
-      <div class="payment-record-main">
-        <div class="payment-proof-preview">
-          ${
-            proofUrl
-              ? `
-                <a href="${escapeHtml(proofUrl)}" target="_blank" rel="noopener">
-                  <img src="${escapeHtml(proofUrl)}" alt="Payment proof">
-                </a>
-              `
-              : `
-                <div class="no-proof-box">
-                  No Proof
-                </div>
-              `
-          }
+      ${
+        proofUrl
+          ? `
+            <a class="pay-proof" href="${escapeHtml(proofUrl)}" target="_blank" rel="noopener" title="Open the full screenshot">
+              <img src="${escapeHtml(proofUrl)}" alt="Payment screenshot" loading="lazy">
+              <span>Open full size</span>
+            </a>
+          `
+          : `<div class="pay-proof empty">No screenshot</div>`
+      }
+
+      <div class="work-card-body">
+
+        <div class="work-card-top">
+          <div>
+            <h3>${escapeHtml(order.customerName || "Customer")}</h3>
+            <p>${escapeHtml(order.customerPhone || "No phone number")} <span>Order #${escapeHtml(order.id.slice(0, 8))}</span> <span>${escapeHtml(dateLabel)}</span></p>
+          </div>
+          <span class="state-pill ${statusClass}">${escapeHtml(statusLabel(status))}</span>
         </div>
 
-        <div class="payment-record-content">
-          <div class="payment-record-head">
-            <div>
-              <span class="payment-order-id">Order #${escapeHtml(order.id.slice(0, 8))}</span>
-              <h3>${escapeHtml(order.customerName || "Customer")}</h3>
-              <p>${escapeHtml(order.customerPhone || "No phone number")}</p>
-            </div>
+        <p class="pay-amount">${waiting ? "<span>Your Juice must show</span>" : "<span>Total</span>"}<strong>${total}</strong></p>
+        <p class="pay-items">${escapeHtml(itemSummary || "No items found")}</p>
 
-            <span class="payment-status-pill ${statusClass}">
-              ${escapeHtml(statusLabel(status))}
-            </span>
-          </div>
+        ${
+          order.orderNotes
+            ? `<p class="work-note"><strong>Customer note:</strong> ${escapeHtml(order.orderNotes)}</p>`
+            : ""
+        }
 
-          <div class="payment-info-grid">
-            <div>
-              <small>Total Paid</small>
-              <strong>Rs ${formatMoney(order.grandTotal || 0)}</strong>
-            </div>
+        ${
+          status === "rejected"
+            ? `<p class="work-note bad"><strong>Rejected:</strong> ${escapeHtml(order.paymentRejectReason || "No reason provided.")}</p>`
+            : ""
+        }
 
-            <div>
-              <small>Commission</small>
-              <strong>Rs ${formatMoney(order.commissionAmount || order.platformCommission || order.commission || 0)}</strong>
-            </div>
-
-            <div>
-              <small>Seller Amount</small>
-              <strong>Rs ${formatMoney(order.sellerAmount || 0)}</strong>
-            </div>
-
-            <div>
-              <small>Order Status</small>
-              <strong>${escapeHtml(orderStatus)}</strong>
-            </div>
-
-            <div>
-              <small>Date</small>
-              <strong>${escapeHtml(dateLabel)}</strong>
-            </div>
-          </div>
-
-          <details class="payment-details">
-            <summary>View order items and payment history</summary>
-
-            <div class="payment-detail-grid">
-              <div>
-                <h4>Order Items</h4>
-                <ul class="payment-items-list">
-                  ${itemsHtml || "<li>No items found.</li>"}
-                </ul>
+        ${
+          waiting || status === "rejected"
+            ? `
+              <div class="work-actions">
+                <button type="button" class="approve-btn" data-payment-action="approve" data-order-id="${escapeHtml(order.id)}">
+                  ${waiting ? "Money received, approve" : "Approve after review"}
+                </button>
+                ${
+                  waiting
+                    ? `<button type="button" class="danger-btn" data-payment-action="reject" data-order-id="${escapeHtml(order.id)}">Reject</button>`
+                    : ""
+                }
               </div>
+            `
+            : ""
+        }
 
-              <div>
-                <h4>Payment Timeline</h4>
-                <div class="payment-timeline">
-                  ${paymentTimeline(order)}
-                </div>
-              </div>
-            </div>
+        <details class="work-details">
+          <summary>Order details</summary>
 
-            ${
-              status === "rejected"
-                ? `
-                  <div class="payment-reject-note">
-                    <strong>Reject Reason:</strong>
-                    <p>${escapeHtml(order.paymentRejectReason || "No reason provided.")}</p>
-                  </div>
-                `
-                : ""
-            }
-          </details>
+          <dl class="work-facts">
+            <div><dt>Seller receives</dt><dd>Rs ${formatMoney(order.sellerAmount || 0)}</dd></div>
+            <div><dt>Your commission</dt><dd>Rs ${formatMoney(order.commissionAmount || order.platformCommission || order.commission || 0)}</dd></div>
+            <div><dt>Order status</dt><dd>${escapeHtml(orderStatus)}</dd></div>
+          </dl>
 
-          <div class="payment-actions">
-            ${
-              proofUrl
-                ? `<a class="secondary-btn" href="${escapeHtml(proofUrl)}" target="_blank" rel="noopener">Open Proof</a>`
-                : ""
-            }
+          <ul class="payment-items-list">${itemsHtml || "<li>No items found.</li>"}</ul>
 
-            <button
-              type="button"
-              class="secondary-btn"
-              data-payment-action="print"
-              data-order-id="${escapeHtml(order.id)}">
-              Print
-            </button>
+          <div class="payment-timeline">${paymentTimeline(order)}</div>
 
-            ${
-              status === "submitted"
-                ? `
-                  <button
-                    type="button"
-                    class="approve-btn"
-                    data-payment-action="approve"
-                    data-order-id="${escapeHtml(order.id)}">
-                    Approve Payment
-                  </button>
-
-                  <button
-                    type="button"
-                    class="danger-btn"
-                    data-payment-action="reject"
-                    data-order-id="${escapeHtml(order.id)}">
-                    Reject Payment
-                  </button>
-                `
-                : ""
-            }
-
-            ${
-              status === "verified"
-                ? `
-                  <span class="payment-lock-note">Verified payment kept in history</span>
-                `
-                : ""
-            }
-
-            ${
-              status === "rejected"
-                ? `
-                  <button
-                    type="button"
-                    class="approve-btn"
-                    data-payment-action="approve"
-                    data-order-id="${escapeHtml(order.id)}">
-                    Approve After Review
-                  </button>
-                `
-                : ""
-            }
-          </div>
-        </div>
+          <button type="button" class="secondary-btn" data-payment-action="print" data-order-id="${escapeHtml(order.id)}">Print this record</button>
+        </details>
       </div>
 
     </article>

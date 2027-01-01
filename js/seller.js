@@ -2548,8 +2548,8 @@ function resetItemForm() {
   optionRows = [];
   sizeGroups = [];
 
-  if (formTitle) formTitle.textContent = "Add Product / Service";
-  if (saveItemBtn) saveItemBtn.textContent = "Add Item";
+  if (formTitle) formTitle.textContent = "Add a product";
+  if (saveItemBtn) saveItemBtn.textContent = "Publish product";
 
   if (cancelEditBtn) {
     cancelEditBtn.style.display = "none";
@@ -2593,7 +2593,7 @@ function startEditingItem(itemId, item) {
   sizeGroups = [];
   if (itemSizesList) itemSizesList.innerHTML = "";
 
-  if (formTitle) formTitle.textContent = "Edit Product / Service";
+  if (formTitle) formTitle.textContent = "Edit product";
   if (saveItemBtn) saveItemBtn.textContent = "Update Item";
 
   if (cancelEditBtn) {
@@ -2747,11 +2747,6 @@ function renderSellerItemCard(itemId, item) {
   const sellerPrice = getSellerPrice(item);
   const buyerPrice = Number(item.buyerPrice || item.price || 0);
 
-  const commissionAmount = Number(
-    item.commissionAmount ||
-      Math.max(0, buyerPrice - sellerPrice)
-  );
-
   const priceDisplay =
     options.length > 0 &&
     Number(item.maxBuyerPrice || 0) >
@@ -2823,32 +2818,14 @@ function renderSellerItemCard(itemId, item) {
 
       ${optionSummary}
 
-      <div class="seller-price-breakdown">
-        <p>
-          <strong>Seller receives:</strong>
-          ${formatRs(sellerPrice)}
-        </p>
-
-        <p>
-          <strong>MauMarket 10%:</strong>
-          ${formatRs(commissionAmount)}
-        </p>
-
-        <p>
-          <strong>Buyer sees:</strong>
-          ${priceDisplay}
-        </p>
-
-        <p>
-          <strong>Total stock:</strong>
-          ${Number(item.stock || 0)}
-        </p>
-
-        <p>
-          <strong>Public seller label:</strong>
-          Verified MauMarket Merchant
-        </p>
-      </div>
+      <dl class="item-facts">
+        <div><dt>You receive</dt><dd>${formatRs(sellerPrice)}</dd></div>
+        <div><dt>Customer pays</dt><dd>${priceDisplay}</dd></div>
+        <div class="${Number(item.stock || 0) > 0 ? "" : "empty"}">
+          <dt>Stock</dt>
+          <dd>${Number(item.stock || 0) > 0 ? Number(item.stock) : "Sold out"}</dd>
+        </div>
+      </dl>
 
       <div class="seller-actions">
         <button class="edit-btn" type="button">Edit</button>

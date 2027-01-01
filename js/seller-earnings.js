@@ -76,7 +76,7 @@ async function loadEarnings() {
   sellerEarningsOrders.innerHTML = "";
 
   if (orders.length === 0) {
-    sellerEarningsOrders.innerHTML = "<p>No verified sales yet.</p>";
+    sellerEarningsOrders.innerHTML = '<div class="work-empty"><h3>No paid orders yet</h3><p>Your sales appear here once the payment is confirmed.</p></div>';
   }
 
   orders.forEach((order) => {
@@ -109,30 +109,42 @@ async function loadEarnings() {
     totalCommission += orderCommission;
     totalEarnings += orderEarnings;
 
-    const itemsHtml = sellerItems.map(item => `
-      <li>${escapeHtml(item.title || "Item")} — Rs ${Number(item.buyerPrice || item.price || 0)} x ${Number(item.quantity || 1)}</li>
-    `).join("");
+    const itemsText = sellerItems
+      .map((item) => `${Number(item.quantity || 1)} × ${item.title || "Item"}`)
+      .join(", ");
 
-    const div = document.createElement("div");
-    div.className = "order-card";
+    const date = order.createdAt?.seconds
+      ? new Date(order.createdAt.seconds * 1000).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        })
+      : "";
+
+    const div = document.createElement("article");
+    div.className = "earn-row";
 
     div.innerHTML = `
-      <h3>Order #${order.id.slice(0, 8)}</h3>
-      <p><strong>Status:</strong> ${escapeHtml(order.orderStatus || "")}</p>
-      <p><strong>Sales:</strong> Rs ${sellerItemsTotal}</p>
-      <p><strong>Commission:</strong> Rs ${orderCommission}</p>
-      <p><strong>Your Earnings:</strong> Rs ${orderEarnings}</p>
-
-      <h4>Items Sold</h4>
-      <ul>${itemsHtml}</ul>
+      <div>
+        <strong>${escapeHtml(itemsText || "Order")}</strong>
+        <p>Order #${escapeHtml(order.id.slice(0, 8))} <span>${date}</span> <span>${escapeHtml(order.orderStatus || "")}</span></p>
+      </div>
+      <div class="earn-money">
+        <strong>Rs ${formatMoney(orderEarnings)}</strong>
+        <p>Customer paid Rs ${formatMoney(sellerItemsTotal)}</p>
+      </div>
     `;
 
     sellerEarningsOrders.appendChild(div);
   });
 
-  sellerSales.textContent = roundMoney(totalSales);
-  sellerCommission.textContent = roundMoney(totalCommission);
-  sellerEarnings.textContent = roundMoney(totalEarnings);
+  sellerSales.textContent = formatMoney(totalSales);
+  sellerCommission.textContent = formatMoney(totalCommission);
+  sellerEarnings.textContent = formatMoney(totalEarnings);
+}
+
+function formatMoney(value) {
+  return roundMoney(value).toLocaleString("en-US");
 }
 
 function roundMoney(value) {

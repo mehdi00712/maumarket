@@ -49,14 +49,8 @@ const sellerOrdersMenuBtn =
 const sellerOrdersNav =
   document.getElementById("sellerOrdersNav");
 
-const sellerTotalOrders =
-  document.getElementById("sellerTotalOrders");
-
 const sellerTotalEarnings =
   document.getElementById("sellerTotalEarnings");
-
-const sellerTotalCommission =
-  document.getElementById("sellerTotalCommission");
 
 const sellerOrdersCountText =
   document.getElementById("sellerOrdersCountText");
@@ -64,17 +58,17 @@ const sellerOrdersCountText =
 const sellerOrderSearch =
   document.getElementById("sellerOrderSearch");
 
-const sellerOrderStatusFilter =
-  document.getElementById("sellerOrderStatusFilter");
+const sellerOrderTabs = Array.from(
+  document.querySelectorAll("[data-order-tab]")
+);
+
+let activeOrderTab = null;
 
 const refreshSellerOrdersBtn =
   document.getElementById("refreshSellerOrdersBtn");
 
 const sellerOrdersPageMessage =
   document.getElementById("sellerOrdersPageMessage");
-
-const sellerOptionItems =
-  document.getElementById("sellerOptionItems");
 
 let currentUser = null;
 let currentSellerData = null;
@@ -106,10 +100,12 @@ sellerOrderSearch?.addEventListener(
   renderFilteredSellerOrders
 );
 
-sellerOrderStatusFilter?.addEventListener(
-  "change",
-  renderFilteredSellerOrders
-);
+sellerOrderTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    activeOrderTab = tab.dataset.orderTab;
+    renderFilteredSellerOrders();
+  });
+});
 
 refreshSellerOrdersBtn?.addEventListener(
   "click",
@@ -468,9 +464,40 @@ function renderFilteredSellerOrders() {
     sellerOrderSearch?.value || ""
   );
 
-  const selectedStatus = String(
-    sellerOrderStatusFilter?.value || ""
-  ).trim();
+  const ownOrders = allSellerOrders.filter(
+    (order) => getSellerItems(order).length > 0
+  );
+
+  // Open on the orders that still need packing, if there are any.
+  if (activeOrderTab === null) {
+    activeOrderTab = ownOrders.some((order) => orderTab(order) === "pack")
+      ? "pack"
+      : "all";
+  }
+
+  sellerOrderTabs.forEach((tab) => {
+    const name = tab.dataset.orderTab;
+
+    tab.setAttribute("aria-selected", String(name === activeOrderTab));
+    tab.querySelector("b").textContent = String(
+      name === "all"
+        ? ownOrders.length
+        : ownOrders.filter((order) => orderTab(order) === name).length
+    );
+  });
+
+  // Unpaid and rejected orders are not earnings.
+  if (sellerTotalEarnings) {
+    sellerTotalEarnings.textContent = formatRs(
+      ownOrders
+        .filter((order) => order.paymentStatus === "verified" && order.orderStatus !== "Cancelled")
+        .reduce(
+          (sum, order) =>
+            sum + calculateSellerOrderTotals(getSellerItems(order)).sellerAmount,
+          0
+        )
+    );
+  }
 
   const filteredOrders = allSellerOrders.filter(
     (order) => {
@@ -504,8 +531,8 @@ function renderFilteredSellerOrders() {
         searchableText.includes(search);
 
       const matchesStatus =
-        !selectedStatus ||
-        String(order.orderStatus || "") === selectedStatus;
+        activeOrderTab === "all" ||
+        orderTab(order) === activeOrderTab;
 
       return matchesSearch && matchesStatus;
     }
@@ -518,8 +545,6 @@ function renderSellerOrderCollection(orders) {
   sellerOrdersList.innerHTML = "";
 
   if (allSellerOrders.length === 0) {
-    renderStats(0, 0, 0, 0);
-
     if (sellerOrdersCountText) {
       sellerOrdersCountText.textContent = "0 orders";
     }
@@ -528,24 +553,14 @@ function renderSellerOrderCollection(orders) {
       sellerOrderQueryState.direct.status === "rejected" ||
       sellerOrderQueryState.array.status === "rejected"
         ? `
-            <p class="muted">
-              One compatibility query was denied, so some older or
-              multi-seller orders may not be visible yet. Check the
-              console to see whether sellerId or sellerIds failed.
-            </p>
+            <p>Some older orders could not be loaded. Press Refresh, or contact MauMarket.</p>
           `
         : "";
 
     sellerOrdersList.innerHTML = `
-      <div class="order-card">
-        <h3>No accessible orders found</h3>
-
-        <p>
-          No order returned by the seller ownership queries contains
-          your current Firebase seller UID:
-          <strong>${escapeHtml(currentUser?.uid || "")}</strong>
-        </p>
-
+      <div class="work-empty">
+        <h3>No orders yet</h3>
+        <p>When a customer buys one of your products, the order appears here.</p>
         ${deniedQueryText}
       </div>
     `;
@@ -554,27 +569,15 @@ function renderSellerOrderCollection(orders) {
   }
 
   if (orders.length === 0) {
-    renderStats(0, 0, 0, 0);
-
     if (sellerOrdersCountText) {
       sellerOrdersCountText.textContent = "0 matching orders";
     }
 
     sellerOrdersList.innerHTML = `
-      <div class="order-card">
-        <h3>No matching orders</h3>
-
-        <p>
-          Try changing the search text or fulfilment status.
-        </p>
-
-        <button
-          id="clearSellerOrderFiltersBtn"
-          type="button"
-          class="secondary-btn"
-        >
-          Clear Filters
-        </button>
+      <div class="work-empty">
+        <h3>${activeOrderTab === "pack" && !sellerOrderSearch?.value ? "Nothing to pack" : "No orders here"}</h3>
+        <p>${activeOrderTab === "pack" && !sellerOrderSearch?.value ? "You are up to date." : "Try another tab or clear the search."}</p>
+        <button id="clearSellerOrderFiltersBtn" type="button" class="secondary-btn">Show all orders</button>
       </div>
     `;
 
@@ -585,9 +588,7 @@ function renderSellerOrderCollection(orders) {
           sellerOrderSearch.value = "";
         }
 
-        if (sellerOrderStatusFilter) {
-          sellerOrderStatusFilter.value = "";
-        }
+        activeOrderTab = "all";
 
         renderFilteredSellerOrders();
       });
@@ -596,9 +597,6 @@ function renderSellerOrderCollection(orders) {
   }
 
   let visibleOrderCount = 0;
-  let totalSellerEarnings = 0;
-  let totalCommission = 0;
-  let optionItemCount = 0;
 
   orders.forEach((order) => {
     const sellerItems = getSellerItems(order);
@@ -607,18 +605,8 @@ function renderSellerOrderCollection(orders) {
 
     visibleOrderCount += 1;
 
-    optionItemCount += sellerItems.filter(
-      (item) => hasProductOption(item)
-    ).length;
-
     const sellerTotals =
       calculateSellerOrderTotals(sellerItems);
-
-    totalSellerEarnings +=
-      sellerTotals.sellerAmount;
-
-    totalCommission +=
-      sellerTotals.commissionAmount;
 
     sellerOrdersList.appendChild(
       createSellerOrderCard(
@@ -628,13 +616,6 @@ function renderSellerOrderCollection(orders) {
       )
     );
   });
-
-  renderStats(
-    visibleOrderCount,
-    totalSellerEarnings,
-    totalCommission,
-    optionItemCount
-  );
 
   if (sellerOrdersCountText) {
     sellerOrdersCountText.textContent =
@@ -875,21 +856,6 @@ function createSellerOrderCard(
   card.dataset.orderStatus =
     order.orderStatus || "Pending Payment";
 
-  const paymentNotice =
-    order.paymentStatus !== "verified"
-      ? `
-        <p class="muted">
-          <strong>Waiting:</strong>
-          Admin has not verified this payment yet.
-        </p>
-      `
-      : `
-        <p>
-          <strong>Payment:</strong>
-          Verified
-        </p>
-      `;
-
   const canStartPreparing =
     order.paymentStatus === "verified" &&
     (
@@ -902,207 +868,91 @@ function createSellerOrderCard(
     order.paymentStatus === "verified" &&
     order.orderStatus === "Preparing Order";
 
-  const statusButtons = `
-    ${
-      canStartPreparing
-        ? `
-          <button
-            class="ready-btn start-preparing-btn"
-            type="button">
-            Start Preparing
-          </button>
-        `
-        : ""
-    }
+  const tab = orderTab(order);
 
-    ${
-      canMarkReady
-        ? `
-          <button
-            class="approve-btn ready-pickup-btn"
-            type="button">
-            Mark Ready for Pickup
-          </button>
-        `
-        : ""
-    }
-  `;
-
-  const driverInfo =
-    order.deliveryGuyName
-      ? `
-        <p>
-          <strong>Assigned Driver:</strong>
-          ${escapeHtml(order.deliveryGuyName)}
-        </p>
-      `
-      : "";
+  const nextStep =
+    order.orderStatus === "Payment Rejected"
+      ? "The payment was rejected. Do not prepare this order."
+      : order.orderStatus === "Cancelled"
+        ? "This order was cancelled."
+        : {
+            waiting: "Do not prepare yet. MauMarket is still checking the payment.",
+            pack: canMarkReady
+              ? "Paid. Pack these items, then press the button."
+              : "Paid. You can start preparing this order.",
+            ready: "Ready. MauMarket will collect it from you.",
+            done: order.orderStatus === "Delivered"
+              ? "Delivered to the customer."
+              : "Collected by MauMarket."
+          }[tab];
 
   const itemsHtml = sellerItems
-    .map((item) => {
-      return renderSellerOrderItem(item);
-    })
+    .map((item) => renderSellerOrderItem(item))
     .join("");
 
+  card.className = `work-card seller-order-card ${tab === "pack" ? "needs-action" : ""}`;
+
   card.innerHTML = `
-    <div class="section-row-title">
+    <div class="work-card-body">
 
-      <div>
-        <h3>
-          Order #${escapeHtml(order.id.slice(0, 8))}
-        </h3>
+      <div class="work-card-top">
+        <div>
+          <h3>Order #${escapeHtml(order.id.slice(0, 8))}</h3>
+          <p>${formatDate(order.createdAt)}</p>
+        </div>
 
-        <p class="muted">
-          ${formatDate(order.createdAt)}
-        </p>
+        <span class="state-pill ${stateClass(order.orderStatus)}">
+          ${escapeHtml(order.orderStatus || "Pending Payment")}
+        </span>
       </div>
 
-      <span class="status-pill">
-        ${escapeHtml(
-          order.orderStatus ||
-          "Pending Payment"
-        )}
-      </span>
+      <p class="next-step">${nextStep}</p>
 
-    </div>
+      <ul class="pack-list">${itemsHtml}</ul>
 
-    <div class="tracking-box">
+      ${
+        order.orderNotes
+          ? `<p class="work-note"><strong>Customer note:</strong> ${escapeHtml(order.orderNotes)}</p>`
+          : ""
+      }
 
-      <span class="${stepClass(order.orderStatus, "Pending Payment")}">
-        Pending
-      </span>
+      <div class="work-foot">
+        <p class="you-receive">You receive <strong>${formatRs(sellerTotals.sellerAmount)}</strong></p>
 
-      <span class="${stepClass(order.orderStatus, "Payment Submitted")}">
-        Submitted
-      </span>
-
-      <span class="${stepClass(order.orderStatus, "Preparing Order")}">
-        Preparing
-      </span>
-
-      <span class="${stepClass(order.orderStatus, "Ready for Pickup")}">
-        Ready
-      </span>
-
-      <span class="${stepClass(order.orderStatus, "Picked Up")}">
-        Picked Up
-      </span>
-
-      <span class="${stepClass(order.orderStatus, "Out for Delivery")}">
-        Out
-      </span>
-
-      <span class="${stepClass(order.orderStatus, "Delivery Submitted")}">
-        Checking
-      </span>
-
-      <span class="${stepClass(order.orderStatus, "Delivered")}">
-        Delivered
-      </span>
-
-    </div>
-
-    <div class="seller-order-grid">
-
-      <div class="seller-order-customer-box">
-
-        <p>
-          <strong>Customer:</strong>
-          ${escapeHtml(
-            order.customerName ||
-            "Not provided"
-          )}
-        </p>
-
-        <p>
-          <strong>Phone:</strong>
-          ${escapeHtml(
-            order.customerPhone ||
-            "Not provided"
-          )}
-        </p>
-
-        <p>
-          <strong>Address:</strong>
-          ${escapeHtml(
-            order.deliveryAddress ||
-            "Not provided"
-          )}
-        </p>
-
-        ${
-          order.orderNotes
-            ? `
-              <p>
-                <strong>Order Notes:</strong>
-                ${escapeHtml(order.orderNotes)}
-              </p>
-            `
-            : ""
-        }
-
-        ${driverInfo}
-        ${paymentNotice}
-
+        <div class="work-actions">
+          ${
+            canStartPreparing
+              ? `<button class="approve-btn start-preparing-btn" type="button">Start Preparing</button>`
+              : ""
+          }
+          ${
+            canMarkReady
+              ? `<button class="approve-btn ready-pickup-btn" type="button">Mark Ready for Pickup</button>`
+              : ""
+          }
+        </div>
       </div>
 
-      <div class="seller-order-money-box">
+      <p class="seller-order-action-message" aria-live="polite"></p>
 
-        <p>
-          <strong>
-            Buyer paid for your items:
-          </strong>
-        </p>
+      <details class="work-details">
+        <summary>Customer and price details</summary>
 
-        <h3>
-          ${formatRs(sellerTotals.buyerAmount)}
-        </h3>
-
-        <p>
-          <strong>You receive:</strong>
-          ${formatRs(sellerTotals.sellerAmount)}
-        </p>
-
-        <p>
-          <strong>MauMarket 10%:</strong>
-          ${formatRs(sellerTotals.commissionAmount)}
-        </p>
-
-      </div>
+        <dl class="work-facts">
+          <div><dt>Customer</dt><dd>${escapeHtml(order.customerName || "Not provided")}</dd></div>
+          <div><dt>Phone</dt><dd>${escapeHtml(order.customerPhone || "Not provided")}</dd></div>
+          <div><dt>Delivery address</dt><dd>${escapeHtml(order.deliveryAddress || "Not provided")}</dd></div>
+          ${
+            order.deliveryGuyName
+              ? `<div><dt>Driver</dt><dd>${escapeHtml(order.deliveryGuyName)}</dd></div>`
+              : ""
+          }
+          <div><dt>Customer paid for your items</dt><dd>${formatRs(sellerTotals.buyerAmount)}</dd></div>
+          <div><dt>MauMarket 10%</dt><dd>${formatRs(sellerTotals.commissionAmount)}</dd></div>
+        </dl>
+      </details>
 
     </div>
-
-    <div class="seller-order-items-heading">
-
-      <h4>
-        Your Items
-      </h4>
-
-      <span>
-        ${sellerItems.reduce(
-          (sum, item) =>
-            sum + Number(item.quantity || 1),
-          0
-        )}
-        item(s)
-      </span>
-
-    </div>
-
-    <ul class="seller-order-items-list">
-      ${itemsHtml}
-    </ul>
-
-    <div
-      class="seller-actions"
-      aria-live="polite">
-      ${statusButtons}
-    </div>
-
-    <p
-      class="seller-order-action-message"
-      aria-live="polite">
-    </p>
   `;
 
   const actionMessage =
@@ -1220,229 +1070,45 @@ function createSellerOrderCard(
    ========================================================= */
 
 function renderSellerOrderItem(item) {
-  const quantity = Math.max(
-    1,
-    Number(item.quantity || 1)
-  );
-
-  const buyerPrice = getBuyerPrice(item);
-  const sellerPrice = getSellerPrice(item);
-  const commissionAmount =
-    getCommissionAmount(item);
-
-  const buyerSubtotal = roundMoney(
-    buyerPrice * quantity
-  );
-
-  const sellerSubtotal = roundMoney(
-    sellerPrice * quantity
-  );
-
-  const commissionSubtotal = roundMoney(
-    commissionAmount * quantity
-  );
-
-  const variant =
-    normalizeSellerOrderVariant(item);
-
-  const hasOption =
-    hasProductOption(item);
-
-  const colourSwatch =
-    isHexColour(
-      variant.selectedColourCode
-    )
-      ? `
-          <span
-            class="seller-order-colour-swatch"
-            style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:${escapeHtml(
-              variant.selectedColourCode
-            )};vertical-align:-2px;margin-right:6px;"
-            aria-hidden="true"
-          ></span>
-        `
-      : "";
-
-  const stockInfo =
-    variant.stock !== null &&
-    variant.stock !== undefined
-      ? `
-          <span>
-            <strong>
-              Variant stock when ordered:
-            </strong>
-            ${Number(variant.stock || 0)}
-          </span>
-        `
-      : "";
+  const variant = normalizeSellerOrderVariant(item);
 
   return `
-    <li class="seller-order-item seller-order-option-item">
-
-      <div class="seller-order-item-image">
-
-        ${
-          variant.imageUrl
-            ? `
-                <img
-                  src="${escapeHtml(variant.imageUrl)}"
-                  alt="${escapeHtml(
-                    item.title ||
-                    "Product"
-                  )}"
-                >
-              `
-            : `
-                <div class="no-img">
-                  No Image
-                </div>
-              `
-        }
-
+    <li>
+      ${
+        variant.imageUrl
+          ? `<img src="${escapeHtml(variant.imageUrl)}" alt="" loading="lazy">`
+          : `<span class="pack-noimg" aria-hidden="true"></span>`
+      }
+      <div>
+        <strong>${escapeHtml(item.title || "Item")}</strong>
+        ${variant.optionDisplayValue ? `<span>${escapeHtml(variant.optionDisplayValue)}</span>` : ""}
+        ${variant.productCode ? `<small>Code: ${escapeHtml(variant.productCode)}</small>` : ""}
       </div>
-
-      <div class="seller-order-item-main">
-
-        <div class="seller-order-item-title-row">
-
-          <div>
-
-            <strong>
-              ${escapeHtml(
-                item.title ||
-                "Item"
-              )}
-            </strong>
-
-            <p class="muted">
-              ${escapeHtml(
-                item.category ||
-                ""
-              )}
-            </p>
-
-          </div>
-
-          <span class="seller-order-quantity-badge">
-            Qty ${quantity}
-          </span>
-
-        </div>
-
-        ${
-          hasOption
-            ? `
-                <div class="seller-order-option-card seller-order-size-colour-card">
-
-                  <div>
-
-                    <span>
-                      Selected Variant
-                    </span>
-
-                    <strong>
-                      ${escapeHtml(
-                        variant.optionDisplayValue ||
-                        "Selected variant"
-                      )}
-                    </strong>
-
-                  </div>
-
-                  ${
-                    variant.selectedSize
-                      ? `
-                          <div>
-
-                            <span>
-                              Size
-                            </span>
-
-                            <strong>
-                              ${escapeHtml(
-                                variant.selectedSize
-                              )}
-                            </strong>
-
-                          </div>
-                        `
-                      : ""
-                  }
-
-                  ${
-                    variant.selectedColour
-                      ? `
-                          <div>
-
-                            <span>
-                              Colour
-                            </span>
-
-                            <strong>
-                              ${colourSwatch}
-                              ${escapeHtml(
-                                variant.selectedColour
-                              )}
-                            </strong>
-
-                          </div>
-                        `
-                      : ""
-                  }
-
-                  ${
-                    variant.productCode
-                      ? `
-                          <div>
-
-                            <span>
-                              Product Code
-                            </span>
-
-                            <strong>
-                              ${escapeHtml(
-                                variant.productCode
-                              )}
-                            </strong>
-
-                          </div>
-                        `
-                      : ""
-                  }
-
-                </div>
-              `
-            : ""
-        }
-
-        <div class="seller-order-price-lines">
-
-          <span>
-            Buyer:
-            ${formatRs(buyerPrice)}
-            × ${quantity}
-            =
-            ${formatRs(buyerSubtotal)}
-          </span>
-
-          <span>
-            Seller earns:
-            ${formatRs(sellerSubtotal)}
-          </span>
-
-          <span>
-            MauMarket 10%:
-            ${formatRs(commissionSubtotal)}
-          </span>
-
-          ${stockInfo}
-
-        </div>
-
-      </div>
-
+      <b>× ${Number(item.quantity || 1)}</b>
     </li>
   `;
+}
+
+function orderTab(order) {
+  const status = order.orderStatus || "Pending Payment";
+
+  if (status === "Ready for Pickup") return "ready";
+
+  if (
+    ["Picked Up", "Out for Delivery", "Delivery Submitted", "Delivered"].includes(status)
+  ) {
+    return "done";
+  }
+
+  if (status === "Cancelled" || status === "Payment Rejected") return "closed";
+
+  return order.paymentStatus === "verified" ? "pack" : "waiting";
+}
+
+function stateClass(status) {
+  if (status === "Cancelled" || status === "Payment Rejected") return "rejected";
+  if (status === "Delivered" || status === "Ready for Pickup") return "verified";
+  return "pending";
 }
 
 function hasProductOption(item) {
@@ -1546,32 +1212,6 @@ function calculateSellerOrderTotals(items) {
   };
 }
 
-function renderStats(
-  orderCount,
-  sellerAmount,
-  commissionAmount,
-  optionItemCount = 0
-) {
-  if (sellerTotalOrders) {
-    sellerTotalOrders.textContent =
-      String(orderCount);
-  }
-
-  if (sellerTotalEarnings) {
-    sellerTotalEarnings.textContent =
-      formatRs(sellerAmount);
-  }
-
-  if (sellerTotalCommission) {
-    sellerTotalCommission.textContent =
-      formatRs(commissionAmount);
-  }
-
-  if (sellerOptionItems) {
-    sellerOptionItems.textContent =
-      String(optionItemCount);
-  }
-}
 
 /* =========================================================
    PRICE HELPERS
