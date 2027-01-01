@@ -7,7 +7,7 @@
   <meta name="description" content="Discover products and services from verified MauMarket merchants across Mauritius with secure payments and managed delivery.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 
@@ -15,12 +15,19 @@
 
 <section class="home2-hero">
   <div class="home2-wrap">
-    <h1>Shops from around Mauritius, delivered to your door.</h1>
-    <p>Pay with Juice. We check your payment, collect from the shop and deliver your order for Rs 150.</p>
-    <form class="home2-search" action="products.html" role="search">
-      <input type="search" name="search" placeholder="What are you looking for?" aria-label="Search products">
-      <button type="submit">Search</button>
-    </form>
+    <div>
+      <h1>Shops from around Mauritius, delivered to your door.</h1>
+      <p>Pay with Juice. We check your payment, collect from the shop and deliver your order for Rs 150.</p>
+      <div class="home2-actions">
+        <a class="btn" href="products.html">Shop all products</a>
+        <a class="secondary-btn" href="register.html">Sell on MauMarket</a>
+      </div>
+    </div>
+    <a id="heroProduct" class="hero-product" href="products.html" hidden></a>
+  </div>
+</section>
+
+<div class="home2-catbar"><div class="home2-wrap">
     <nav id="homeCategories" class="home2-cats" aria-label="Categories">
       <a href="products.html?category=Beauty">Beauty</a>
       <a href="products.html?category=Electronics">Electronics</a>
@@ -29,8 +36,8 @@
       <a href="products.html?category=Hardware">Hardware</a>
       <a href="products.html?category=Sports">Sports</a>
     </nav>
-  </div>
-</section>
+</div></div>
+
 
 <section class="home2-wrap home2-section">
   <div class="home2-head">
@@ -62,8 +69,8 @@
 
 </main>
 
-<script type="module" src="js/nav.js?v=6.0"></script>
-<script type="module" src="js/home.js"></script>
+<script type="module" src="js/nav.js?v=7"></script>
+<script type="module" src="js/home.js?v=2"></script>
 <script src="js/footer.js?v=2"></script>
 
 </body>
