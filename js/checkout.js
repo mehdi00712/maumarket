@@ -151,6 +151,10 @@ window.initCheckoutMap = function () {
   }
 };
 
+if (window.mmMapsReady) {
+  window.initCheckoutMap();
+}
+
 useCurrentLocationBtn?.addEventListener("click", () => {
   if (!navigator.geolocation) {
     showCheckoutMessage("Your browser does not support location detection.");
