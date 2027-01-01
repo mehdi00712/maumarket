@@ -490,13 +490,18 @@
   src="js/nav.js?v=7"
 ></script>
 
+<script>
+  // Maps can finish loading before js/checkout.js: remember it, start the map later.
+  window.initCheckoutMap = function () { window.mmMapsReady = true; };
+</script>
+
 <script
   src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAB4NicpNruGHDmcL9XwQSZ-LXuUghxBKE&libraries=places&callback=initCheckoutMap&loading=async"
   async
   defer
 ></script>
 
-<script type="module" src="js/checkout.js?v=20270102"></script>
+<script type="module" src="js/checkout.js?v=20270102b"></script>
 
 <script src="js/footer.js?v=2"></script>
 
