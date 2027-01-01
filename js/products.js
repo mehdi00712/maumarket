@@ -503,16 +503,17 @@ async function loadItems() {
 
     const snapshot = await getDocs(productsQuery);
 
-    allItems = [];
+    allItems = snapshot.docs.map((docSnap) => ({
+      id: docSnap.id,
+      ...docSnap.data()
+    }));
 
-    for (const docSnap of snapshot.docs) {
-      const item = {
-        id: docSnap.id,
-        ...docSnap.data()
-      };
+    // Load each seller's shop once, in parallel.
+    const sellerIds = [...new Set(allItems.map((item) => item.sellerId))];
+    await Promise.all(sellerIds.map((sellerId) => getShop(sellerId)));
 
+    for (const item of allItems) {
       item.shop = await getShop(item.sellerId);
-      allItems.push(item);
     }
 
     renderItems(false);
@@ -759,8 +760,8 @@ function renderItems(shouldScroll = false) {
     const categoryText = activeCategory ? ` in ${activeCategory}` : "";
 
     resultCount.textContent = search
-      ? `${filtered.length} result(s) for "${escapeHtml(search)}"${categoryText}`
-      : `${filtered.length} result(s) found${categoryText}`;
+      ? `${filtered.length} ${filtered.length === 1 ? "product" : "products"} for "${search}"${categoryText}`
+      : `${filtered.length} ${filtered.length === 1 ? "product" : "products"}${categoryText}`;
   }
 
   if (filtered.length === 0) {
@@ -829,95 +830,40 @@ function sortItems(items, sort) {
 }
 
 function createProductCard(item) {
-  const productRating = Number(item.averageRating || 0);
-  const productReviews = Number(item.totalReviews || 0);
-  const shopRating = Number(item.shop?.averageRating || 0);
-  const shopReviews = Number(item.shop?.totalReviews || 0);
-  const sold = Number(item.soldCount || 0);
-
-  const buyerPrice = getBuyerPrice(item);
-  const location = safeArea(
-    item.shop?.location ||
-    item.serviceArea ||
-    "Mauritius"
-  );
-
+  const rating = Number(item.averageRating || 0);
+  const reviews = Number(item.totalReviews || 0);
+  const url = `product-details.html?id=${encodeURIComponent(item.id)}`;
   const publicShopUrl = getPublicShopUrl(item.shop, item.sellerId);
-  const paidFeatured = Boolean(publicShopUrl);
-
-  const ratingText = productRating > 0
-    ? `⭐ ${productRating.toFixed(1)} (${productReviews})`
-    : "⭐ New item";
-
-  const sellerRatingText = shopRating > 0
-    ? `Seller ⭐ ${shopRating.toFixed(1)} (${shopReviews})`
-    : "Verified seller";
-
-  const sellerLine = paidFeatured
-    ? `
-        <a
-          class="paid-shop-link"
-          href="${publicShopUrl}">
-          ${escapeHtml(item.shop?.shopName || "Featured Shop")}
-          <span class="featured-product-shop-badge">★ FEATURED</span>
-        </a>
-      `
-    : `<span>✓ Verified MauMarket Seller</span>`;
 
   const card = document.createElement("article");
   card.className = "market-product-card market-wow-product-card";
 
   card.innerHTML = `
-    <a
-      class="market-product-img"
-      href="product-details.html?id=${encodeURIComponent(item.id)}">
-
+    <a class="market-product-img" href="${url}" tabindex="-1" aria-hidden="true">
       ${
         item.imageUrl
-          ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "Product")}">`
-          : `<div class="no-img">No Image</div>`
+          ? `<img src="${escapeHtml(item.imageUrl)}" alt="" loading="lazy">`
+          : `<div class="no-img">No photo yet</div>`
       }
-
       ${getDiscountBadge(item)}
       ${getStockBadge(item)}
     </a>
 
     <div class="market-product-body">
-
-      <div class="product-card-top-row">
-        <span class="badge">${escapeHtml(item.type || "item")}</span>
-        <button class="product-heart" type="button" aria-label="View product">♡</button>
-      </div>
-
-      <h3>${escapeHtml(item.title || "Untitled")}</h3>
-
-      <p class="seller-line">${sellerLine}</p>
-
-      <p class="rating-line-small">${ratingText}</p>
-
-      <p class="rating-line-small muted">
-        ${sellerRatingText}${sold > 0 ? ` • ${sold} sold` : ""}
-      </p>
-
-
-      <p class="price">${formatRs(buyerPrice)}</p>
-
-      <a
-        class="btn product-main-btn"
-        href="product-details.html?id=${encodeURIComponent(item.id)}">
-        View Product
-      </a>
-
+      <h3><a href="${url}">${escapeHtml(item.title || "Untitled")}</a></h3>
+      <p class="price">${formatRs(getBuyerPrice(item))}</p>
+      ${
+        rating > 0
+          ? `<p class="rating-line-small">★ ${rating.toFixed(1)} (${reviews})</p>`
+          : ""
+      }
+      ${
+        publicShopUrl
+          ? `<p class="seller-line"><a href="${publicShopUrl}">${escapeHtml(item.shop?.shopName || "Featured shop")}</a></p>`
+          : ""
+      }
     </div>
   `;
-
-  card.querySelector(".product-heart")?.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    window.location.href =
-      `product-details.html?id=${encodeURIComponent(item.id)}`;
-  });
 
   return card;
 }

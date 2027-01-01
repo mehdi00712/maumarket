@@ -537,7 +537,10 @@ function renderExternalReviews() {
     productReviewsSummaryText.textContent = rating.text;
   }
 
-  if (productReviewsSummary) {
+  if (productReviewsSummary && rating.totalReviews === 0) {
+    productReviewsSummary.style.display = "none";
+  } else if (productReviewsSummary) {
+    productReviewsSummary.hidden = false;
     productReviewsSummary.style.display = "grid";
     productReviewsSummary.innerHTML = `
       <div class="review-score">
@@ -724,11 +727,7 @@ function renderDetails() {
             : ""}
         </div>
 
-        <div class="product-trust-mini">
-          <span>✓ Secure checkout</span>
-          <span>✓ Verified merchant</span>
-          <span>✓ Delivery by MauMarket</span>
-        </div>
+        
 
         <p class="product-description">
           ${escapeHtml(currentItem.description || "No description provided.")}
@@ -736,41 +735,9 @@ function renderDetails() {
 
         ${renderOptionsHtml()}
 
-        ${selectedOption
-          ? `
-            <div class="product-selection-summary">
-              <div>
-                <span>Selected ${escapeHtml(effectiveOptionType)}</span>
-                <strong>${escapeHtml(getSelectedOptionValueLabel(selectedOption))}</strong>
-              </div>
-              ${selectedOption.productCode || selectedOption.sku
-                ? `
-                  <div>
-                    <span>Product Code</span>
-                    <strong>${escapeHtml(selectedOption.productCode || selectedOption.sku)}</strong>
-                  </div>
-                `
-                : ""}
-            </div>
-          `
-          : ""}
-
         <p id="productStockText" class="stock-line ${stock <= 0 ? "out-of-stock" : ""}">
           <strong>${stockText}</strong>
         </p>
-
-        <div class="selected-option-checkout-row">
-          ${
-            selectedOption
-              ? `
-                  <div class="selected-option-checkout-pill">
-                    <span>Selected ${escapeHtml(effectiveOptionType)}</span>
-                    <strong>${escapeHtml(getSelectedOptionValueLabel(selectedOption))}</strong>
-                  </div>
-                `
-              : ""
-          }
-        </div>
 
         <div class="cart-actions clean-cart-actions premium-cart-actions">
           <label class="quantity-field">
@@ -801,35 +768,13 @@ function renderDetails() {
       </div>
 
       <aside class="buy-box clean-buy-box private-merchant-buy-box">
-        <h3>MauMarket Merchant</h3>
-
-        <div class="anonymous-merchant-panel">
-          <div class="anonymous-merchant-icon">✓</div>
-          <div>
-            <strong>Verified MauMarket Merchant</strong>
-            <p>Merchant identity and pickup details remain private.</p>
-          </div>
-        </div>
-
-        <div class="seller-safe-info">
-          <p>🔒 Payment protected by MauMarket</p>
-          <p>🚚 Pickup and delivery managed by MauMarket</p>
-          <p>🛡 Buyer support included</p>
-          <p>⭐ Reviews from verified purchases</p>
-        </div>
-
-        ${selectedOption
-          ? `
-            <div class="buy-box-option-summary">
-              <span>Selected ${escapeHtml(effectiveOptionType)}</span>
-              <strong>${escapeHtml(getSelectedOptionValueLabel(selectedOption))}</strong>
-              <small>${getStockText(selectedOption.stock)}</small>
-            </div>
-          `
-          : ""}
-
-        <a class="btn" href="products.html">Browse More Products</a>
-        <a class="secondary-btn" href="wishlist.html">View Wishlist</a>
+        <h3>Delivery and payment</h3>
+        <ul class="buy-facts">
+          <li><strong>Rs 150 delivery</strong> per order</li>
+          <li><strong>Pay with Juice</strong> and upload the screenshot</li>
+          <li><strong>We check your payment</strong> before the shop prepares your order</li>
+          <li><strong>Sold by an approved shop</strong> and delivered by MauMarket</li>
+        </ul>
       </aside>
     </section>
   `;

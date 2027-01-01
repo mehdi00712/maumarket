@@ -4006,7 +4006,7 @@ async function loadSellerOverviewOrders() {
     ]);
 
     const deliveredCount = orders.filter((order) =>
-      deliveredStatuses.has(normalizeOrderStatus(order.status))
+      deliveredStatuses.has(normalizeOrderStatus(order.orderStatus || order.status))
     ).length;
 
     if (overviewMerchantOrders) {

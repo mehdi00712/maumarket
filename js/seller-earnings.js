@@ -83,21 +83,34 @@ async function loadEarnings() {
     const sellerItems = (order.items || []).filter(item => item.sellerId === currentUser.uid);
 
     let sellerItemsTotal = 0;
+    let orderEarnings = 0;
 
+    /*
+      The 10% commission is added on top of the seller price, so the seller
+      keeps the full seller price. This matches admin-payouts.js.
+    */
     sellerItems.forEach(item => {
-      sellerItemsTotal += Number(item.price || 0) * Number(item.quantity || 1);
+      const quantity = Math.max(1, Number(item.quantity || 1));
+      const rate = Number(item.commissionRate ?? order.commissionRate ?? 0.10);
+      const buyerPrice = Number(item.buyerPrice || item.price || 0);
+      const sellerPrice =
+        Number(item.sellerPrice || 0) ||
+        roundMoney(buyerPrice / (1 + rate));
+
+      sellerItemsTotal += buyerPrice * quantity;
+      orderEarnings += sellerPrice * quantity;
     });
 
-    const commissionRate = Number(order.commissionRate || 0.10);
-    const orderCommission = Math.round(sellerItemsTotal * commissionRate);
-    const orderEarnings = sellerItemsTotal - orderCommission;
+    sellerItemsTotal = roundMoney(sellerItemsTotal);
+    orderEarnings = roundMoney(orderEarnings);
+    const orderCommission = roundMoney(sellerItemsTotal - orderEarnings);
 
     totalSales += sellerItemsTotal;
     totalCommission += orderCommission;
     totalEarnings += orderEarnings;
 
     const itemsHtml = sellerItems.map(item => `
-      <li>${item.title} — Rs ${item.price} x ${item.quantity}</li>
+      <li>${escapeHtml(item.title || "Item")} — Rs ${Number(item.buyerPrice || item.price || 0)} x ${Number(item.quantity || 1)}</li>
     `).join("");
 
     const div = document.createElement("div");
@@ -105,7 +118,7 @@ async function loadEarnings() {
 
     div.innerHTML = `
       <h3>Order #${order.id.slice(0, 8)}</h3>
-      <p><strong>Status:</strong> ${order.orderStatus || ""}</p>
+      <p><strong>Status:</strong> ${escapeHtml(order.orderStatus || "")}</p>
       <p><strong>Sales:</strong> Rs ${sellerItemsTotal}</p>
       <p><strong>Commission:</strong> Rs ${orderCommission}</p>
       <p><strong>Your Earnings:</strong> Rs ${orderEarnings}</p>
@@ -117,7 +130,20 @@ async function loadEarnings() {
     sellerEarningsOrders.appendChild(div);
   });
 
-  sellerSales.textContent = totalSales;
-  sellerCommission.textContent = totalCommission;
-  sellerEarnings.textContent = totalEarnings;
+  sellerSales.textContent = roundMoney(totalSales);
+  sellerCommission.textContent = roundMoney(totalCommission);
+  sellerEarnings.textContent = roundMoney(totalEarnings);
+}
+
+function roundMoney(value) {
+  return Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }

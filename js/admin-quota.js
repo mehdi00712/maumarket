@@ -55,10 +55,10 @@ async function loadRequests() {
     div.className = "order-card";
 
     div.innerHTML = `
-      <h3>${req.sellerName || "Seller"}</h3>
-      <p><strong>Email:</strong> ${req.sellerEmail || ""}</p>
-      <p><strong>Current Limit:</strong> ${req.currentLimit}</p>
-      <p><strong>Requested Extra:</strong> ${req.requestedExtra}</p>
+      <h3>${escapeHtml(req.sellerName || "Seller")}</h3>
+      <p><strong>Email:</strong> ${escapeHtml(req.sellerEmail || "")}</p>
+      <p><strong>Current Limit:</strong> ${Number(req.currentLimit || 0)}</p>
+      <p><strong>Requested Extra:</strong> ${Number(req.requestedExtra || 0)}</p>
       <p><strong>New Limit:</strong> ${Number(req.currentLimit) + Number(req.requestedExtra)}</p>
 
       <div class="seller-actions">
@@ -95,4 +95,13 @@ async function loadRequests() {
 
     quotaList.appendChild(div);
   });
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }

@@ -564,8 +564,8 @@ async function loadCheckout() {
     if (invalidPriceCount > 0) {
       showCheckoutMessage(
         invalidPriceCount === cartItems.length
-          ? "The prices for your cart could not be loaded. Return to the cart, remove the affected items and add them again."
-          : `${invalidPriceCount} cart item(s) have an invalid price. Please review your cart before placing the order.`
+          ? "Your cart items are unavailable, out of stock or could not be checked. Please review your cart. Do not pay yet."
+          : `${invalidPriceCount} cart item(s) are unavailable, out of stock or could not be checked. Please review your cart. Do not pay yet.`
       );
 
       if (placeOrderBtn) {
@@ -1752,13 +1752,23 @@ async function prefillCustomerInformation() {
   }
 }
 
-async function hydrateCartItemPricing(rawItem) {
-  const localBuyerPrice =
-    getBuyerPrice(rawItem);
+function markItemUnavailable(item) {
+  const blocked = { ...item };
 
-  if (localBuyerPrice > 0) {
-    return rawItem;
-  }
+  Object.keys(blocked).forEach((key) => {
+    if (/price$/i.test(key) || /commissionamount$/i.test(key)) {
+      blocked[key] = 0;
+    }
+  });
+
+  return blocked;
+}
+
+async function hydrateCartItemPricing(rawItem) {
+  /*
+    Never trust the price saved in the cart: it can be out of date. The live
+    product is always used, and anything that cannot be confirmed is blocked.
+  */
 
   const productId =
     rawItem.productId ||
@@ -1766,7 +1776,7 @@ async function hydrateCartItemPricing(rawItem) {
     "";
 
   if (!productId) {
-    return rawItem;
+    return markItemUnavailable(rawItem);
   }
 
   let product = productPricingCache[productId];
@@ -1778,7 +1788,7 @@ async function hydrateCartItemPricing(rawItem) {
       );
 
       if (!productSnap.exists()) {
-        return rawItem;
+        return markItemUnavailable(rawItem);
       }
 
       product = {
@@ -1793,7 +1803,7 @@ async function hydrateCartItemPricing(rawItem) {
         error
       );
 
-      return rawItem;
+      return markItemUnavailable(rawItem);
     }
   }
 
@@ -1802,6 +1812,32 @@ async function hydrateCartItemPricing(rawItem) {
       product,
       rawItem
     );
+
+  const isOptionMissing =
+    getProductOptions(product).length > 0 && !option;
+
+  if (
+    product.active === false ||
+    isOptionMissing ||
+    option?.active === false
+  ) {
+    return markItemUnavailable(rawItem);
+  }
+
+  const liveStock = Math.max(
+    0,
+    Number((option || product).stock || 0)
+  );
+
+  const isService =
+    String(product.type || "product").toLowerCase() === "service";
+
+  if (
+    !isService &&
+    Math.max(1, Number(rawItem.quantity || 1)) > liveStock
+  ) {
+    return markItemUnavailable(rawItem);
+  }
 
   const productSellerPrice =
     firstPositiveNumber([
@@ -2052,10 +2088,7 @@ async function hydrateCartItemPricing(rawItem) {
     }),
 
     selectedOptionStock:
-      rawItem.selectedOptionStock ??
-      rawItem.optionStock ??
-      option?.stock ??
-      null,
+      option ? liveStock : null,
 
     selectedOptionImageUrl:
       rawItem.selectedOptionImageUrl ||
