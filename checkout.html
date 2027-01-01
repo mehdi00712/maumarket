@@ -17,6 +17,7 @@
 
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css?v=1">
 </head>
 
 <body>
@@ -29,132 +30,16 @@
        CHECKOUT HERO
   ====================================================== -->
 
-  <section class="checkout-hero premium-checkout-hero">
-
-    <div class="checkout-hero-content">
-
-      <span class="hero-badge">
-        Secure MauMarket Checkout
-      </span>
-
-      <h1>
-        Complete Your Order
-      </h1>
-
-      <p>
-        Review your items, pin the exact delivery location and upload your
-        Juice payment proof to place your order securely.
-      </p>
-
-      <div class="checkout-hero-points">
-
-        <span>✓ Verified MauMarket merchants</span>
-        <span>✓ Secure payment review</span>
-        <span>✓ Pin-based delivery</span>
-        <span>✓ Order tracking</span>
-
-      </div>
-
-    </div>
-
-    <aside class="checkout-hero-card">
-
-      <div class="checkout-hero-icon">
-        🔒
-      </div>
-
-      <h2>
-        Protected Checkout
-      </h2>
-
-      <p>
-        Your order is processed only after MauMarket verifies the submitted
-        Juice payment proof.
-      </p>
-
-      <div class="checkout-security-row">
-
-        <span>
-          Checkout Status
-        </span>
-
-        <strong>
-          Secure
-        </strong>
-
-      </div>
-
-    </aside>
-
-  </section>
+  <header class="page-head">
+    <h1>Checkout</h1>
+    <p>Check your items and total before you pay with Juice.</p>
+  </header>
 
   <!-- =====================================================
        TRUST STRIP
   ====================================================== -->
 
-  <section class="checkout-trust-strip">
-
-    <article>
-
-      <div class="checkout-trust-icon">
-        🔒
-      </div>
-
-      <div>
-
-        <strong>
-          Secure Payment
-        </strong>
-
-        <span>
-          Every payment is reviewed before processing.
-        </span>
-
-      </div>
-
-    </article>
-
-    <article>
-
-      <div class="checkout-trust-icon">
-        ✓
-      </div>
-
-      <div>
-
-        <strong>
-          Verified Merchants
-        </strong>
-
-        <span>
-          Every merchant is approved by MauMarket.
-        </span>
-
-      </div>
-
-    </article>
-
-    <article>
-
-      <div class="checkout-trust-icon">
-        🚚
-      </div>
-
-      <div>
-
-        <strong>
-          MauMarket Delivery
-        </strong>
-
-        <span>
-          Private merchant pickup and customer delivery are managed by MauMarket.
-        </span>
-
-      </div>
-
-    </article>
-
-  </section>
+  
 
   <!-- =====================================================
        CHECKOUT LAYOUT
@@ -188,9 +73,7 @@
 
           </div>
 
-          <div class="checkout-step-icon">
-            📍
-          </div>
+          
 
         </div>
 
@@ -341,40 +224,13 @@
 
           </div>
 
-          <div class="checkout-step-icon">
-            🛍
-          </div>
+          
 
         </div>
 
-        <div class="checkout-private-merchant-note">
+        
 
-          <div class="checkout-private-merchant-note-icon">
-            🛡
-          </div>
-
-          <div>
-
-            <strong>
-              Fulfilled by verified MauMarket merchants
-            </strong>
-
-            <p>
-              MauMarket privately coordinates merchant pickup, payment review
-              and customer delivery.
-            </p>
-
-          </div>
-
-        </div>
-
-        <div id="checkoutOptionsNotice" class="checkout-options-notice">
-          <div class="checkout-options-notice-icon">📏</div>
-          <div>
-            <strong>Selected product options are preserved</strong>
-            <p>Sizes such as M or L, measurements such as 45 cm or 500 ml, and product codes will appear below each matching item.</p>
-          </div>
-        </div>
+        
 
         <p id="checkoutItemsMessage" class="checkout-items-message" role="alert" aria-live="assertive" hidden></p>
 
@@ -421,9 +277,7 @@
 
           </div>
 
-          <div class="checkout-step-icon">
-            💳
-          </div>
+          
 
         </div>
 
@@ -600,7 +454,6 @@
         class="btn checkout-submit-btn premium-checkout-submit"
         type="button"
         disabled
-        aria-disabled="true"
       >
         Complete Order
       </button>
@@ -613,55 +466,11 @@
         🔒 Your payment proof is reviewed securely by MauMarket.
       </div>
 
-      <div class="cart-guarantee premium-cart-guarantee">
+      
 
-        <h3>
-          MauMarket Protection
-        </h3>
+      
 
-        <div class="checkout-guarantee-grid">
-
-          <article>
-            <span>✓</span>
-            <small>Verified Merchants</small>
-          </article>
-
-          <article>
-            <span>✓</span>
-            <small>Payment Review</small>
-          </article>
-
-          <article>
-            <span>✓</span>
-            <small>Order Tracking</small>
-          </article>
-
-          <article>
-            <span>✓</span>
-            <small>Customer Support</small>
-          </article>
-
-        </div>
-
-      </div>
-
-      <div class="checkout-merchant-privacy-summary">
-
-        <strong>
-          Merchant Privacy
-        </strong>
-
-        <p>
-          Business names, phone numbers and pickup addresses are not displayed
-          to buyers. MauMarket uses them privately for administration and delivery.
-        </p>
-
-      </div>
-
-      <div class="checkout-option-summary-card">
-        <strong>Product Option Protection</strong>
-        <p>Your selected size, measurement, option value, product code, price and quantity are copied into the final order.</p>
-      </div>
+      
 
       <a
         href="cart.html"
@@ -678,7 +487,7 @@
 
 <script
   type="module"
-  src="js/nav.js?v=5.3"
+  src="js/nav.js?v=6.0"
 ></script>
 
 <script
@@ -687,9 +496,9 @@
   defer
 ></script>
 
-<script type="module" src="js/checkout.js?v=8.1-product-options"></script>
+<script type="module" src="js/checkout.js?v=20270101"></script>
 
-<script src="js/footer.js"></script>
+<script src="js/footer.js?v=2"></script>
 
 </body>
 </html>

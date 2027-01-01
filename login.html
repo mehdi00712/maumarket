@@ -47,6 +47,21 @@
       outline-offset: 2px;
     }
 
+    .auth-card .link-button {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 4px;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: #5b35ff;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
     #message {
       min-height: 24px;
     }
@@ -56,14 +71,16 @@
       font-weight: 600;
     }
 
-    .success-message {
+    #message.success-message {
       color: #15803d;
       font-weight: 600;
     }
   </style>
+  <link rel="stylesheet" href="theme.css?v=1">
 </head>
 
 <body class="auth-body">
+  <a class="auth-brand" href="index.html" aria-label="MauMarket home"><img src="images/maumarketlogo.png" alt="MauMarket"></a>
 
   <div class="auth-card">
 
@@ -113,6 +130,16 @@
     ></p>
 
     <p>
+      <button
+        id="forgotPasswordBtn"
+        class="link-button"
+        type="button"
+      >
+        Forgot password?
+      </button>
+    </p>
+
+    <p>
       No account?
       <a href="register.html">
         Register
@@ -123,10 +150,10 @@
 
   <script
     type="module"
-    src="js/auth.js?v=2.0-friendly-errors-password-eye"
+    src="js/auth.js?v=20270101"
   ></script>
 
-  <script src="js/footer.js"></script>
+  <script src="js/footer.js?v=2"></script>
 
 </body>
 </html>

@@ -7,113 +7,64 @@
   <meta name="description" content="Discover products and services from verified MauMarket merchants across Mauritius with secure payments and managed delivery.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css?v=1">
 </head>
 <body>
 
-<main class="marketplace-home">
+<main class="marketplace-home home2">
 
-<section class="market-hero clean-market-hero">
-<div class="market-hero-bg"></div>
-
-<div class="market-hero-content">
-
-<span class="hero-badge">Made for Mauritius 🇲🇺</span>
-
-<h1>Everything you need, from verified MauMarket merchants.</h1>
-
-<p>
-Browse thousands of products and services across Mauritius.
-Merchant identities remain private while MauMarket securely
-handles payments, order management and delivery.
-</p>
-
-<div class="hero-buttons">
-<a class="btn hero-primary" href="products.html">Browse Marketplace</a>
-<a class="btn-outline hero-secondary" href="register.html">Become a Merchant</a>
-</div>
-
-<div class="hero-features clean-hero-features">
-<div><span>🛡</span><strong>Verified Merchants</strong><small>Every merchant is approved</small></div>
-<div><span>💳</span><strong>Secure Payments</strong><small>Juice payment verification</small></div>
-<div><span>🚚</span><strong>Managed Delivery</strong><small>Island-wide delivery</small></div>
-<div><span>⭐</span><strong>Buyer Protection</strong><small>Safe shopping experience</small></div>
-</div>
-
-</div>
+<section class="home2-hero">
+  <div class="home2-wrap">
+    <h1>Shops from around Mauritius, delivered to your door.</h1>
+    <p>Pay with Juice. We check your payment, collect from the shop and deliver your order for Rs 150.</p>
+    <form class="home2-search" action="products.html" role="search">
+      <input type="search" name="search" placeholder="What are you looking for?" aria-label="Search products">
+      <button type="submit">Search</button>
+    </form>
+    <nav id="homeCategories" class="home2-cats" aria-label="Categories">
+      <a href="products.html?category=Beauty">Beauty</a>
+      <a href="products.html?category=Electronics">Electronics</a>
+      <a href="products.html?category=Clothes">Clothes</a>
+      <a href="products.html?category=Home">Home</a>
+      <a href="products.html?category=Hardware">Hardware</a>
+      <a href="products.html?category=Sports">Sports</a>
+    </nav>
+  </div>
 </section>
 
-<section class="homepage-section clean-category-section">
-<div class="section-row-title">
-<h2>Browse Categories</h2>
-<a href="products.html">View Marketplace</a>
-</div>
-
-<div class="category-icon-grid">
-<a href="products.html?category=Beauty" class="category-icon-card"><span class="category-icon-circle">B</span><span>Beauty</span></a>
-<a href="products.html?category=Electronics" class="category-icon-card"><span class="category-icon-circle">E</span><span>Electronics</span></a>
-<a href="products.html?category=Fashion" class="category-icon-card"><span class="category-icon-circle">F</span><span>Fashion</span></a>
-<a href="products.html?category=Food" class="category-icon-card"><span class="category-icon-circle">Fo</span><span>Food</span></a>
-<a href="products.html?category=Hardware" class="category-icon-card"><span class="category-icon-circle">H</span><span>Hardware</span></a>
-<a href="products.html?category=Services" class="category-icon-card"><span class="category-icon-circle">S</span><span>Services</span></a>
-</div>
+<section class="home2-wrap home2-section">
+  <div class="home2-head">
+    <h2>Just added</h2>
+    <a href="products.html">See all products</a>
+  </div>
+  <div id="homeProducts" class="shelf" aria-live="polite"><p class="muted">Loading products...</p></div>
 </section>
 
-<section class="homepage-section why-market">
-<div class="section-row-title"><h2>Why MauMarket?</h2></div>
-
-<div class="why-grid">
-
-<div class="why-card">
-<div class="why-icon">🛡</div>
-<h3>Verified Merchants</h3>
-<p>Every merchant is manually approved before selling on MauMarket.</p>
-</div>
-
-<div class="why-card">
-<div class="why-icon">🔒</div>
-<h3>Secure Checkout</h3>
-<p>Payments are reviewed before merchants receive orders.</p>
-</div>
-
-<div class="why-card">
-<div class="why-icon">🚚</div>
-<h3>MauMarket Delivery</h3>
-<p>MauMarket coordinates pickup and delivery across Mauritius.</p>
-</div>
-
-<div class="why-card">
-<div class="why-icon">❤️</div>
-<h3>Customer Support</h3>
-<p>Our team assists with payments, deliveries and order issues.</p>
-</div>
-
-</div>
+<section class="home2-wrap home2-section">
+  <h2>How your order works</h2>
+  <ol class="route">
+    <li><strong>You order</strong><span>Choose your items, pin your address and pay with Juice.</span></li>
+    <li><strong>We check the payment</strong><span>The shop only starts once your transfer is confirmed.</span></li>
+    <li><strong>We collect</strong><span>Our driver picks your order up from the shop.</span></li>
+    <li><strong>You sign for it</strong><span>We deliver to your pin and you sign when you receive it.</span></li>
+  </ol>
 </section>
 
-<section class="dashboard-banner">
-<div>
-<h2>Own a business?</h2>
-<p>Join MauMarket and start selling to customers across Mauritius.</p>
-</div>
-
-<a class="btn-outline" href="register.html">Register as Merchant</a>
+<section class="home2-sell">
+  <div class="home2-wrap">
+    <div>
+      <h2>Have a shop? Sell here and keep your full price.</h2>
+      <p>You set the price you want to receive. We add 10% for the buyer, and handle payment and delivery.</p>
+    </div>
+    <a class="btn" href="register.html">Open a seller account</a>
+  </div>
 </section>
 
 </main>
 
-<footer class="footer">
-<h3>MauMarket</h3>
-<p>Mauritius' marketplace for trusted products and services.</p>
-
-<div>
-<a href="products.html">Marketplace</a>
-<a href="register.html">Become a Merchant</a>
-<a href="login.html">Login</a>
-</div>
-</footer>
-
-<script type="module" src="js/nav.js?v=5.3"></script>
-<script src="js/footer.js"></script>
+<script type="module" src="js/nav.js?v=6.0"></script>
+<script type="module" src="js/home.js"></script>
+<script src="js/footer.js?v=2"></script>
 
 </body>
 </html>
