@@ -1,6 +1,7 @@
 import { auth } from "./firebase-config.js";
 
 import {
+  sendPasswordResetEmail,
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
@@ -74,6 +75,39 @@ loginBtn?.addEventListener("click", async () => {
     setLoading(false);
   }
 });
+
+document.getElementById("forgotPasswordBtn")?.addEventListener("click", async (event) => {
+  clearMessage();
+  const email = emailInput?.value.trim().toLowerCase() || "";
+
+  if (!isValidEmail(email)) {
+    showMessage("Enter your email address above, then press Forgot password.");
+    emailInput?.focus();
+    return;
+  }
+
+  const button = event.currentTarget;
+  button.disabled = true;
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showResetSent();
+  } catch (error) {
+    // Do not reveal whether an account exists for this address.
+    if (error?.code === "auth/user-not-found") {
+      showResetSent();
+    } else {
+      console.error("Password reset error:", error);
+      showMessage("The reset email could not be sent. Please try again later.");
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function showResetSent() {
+  showMessage("If an account exists for this email, a reset link has been sent.", "success");
+}
 
 function handleLoginError(error) {
   const code = error?.code || "";

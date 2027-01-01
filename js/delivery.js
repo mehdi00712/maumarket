@@ -662,20 +662,17 @@ async function updateDelivery(jobId, orderId, data) {
     throw new Error("Order ID is missing.");
   }
 
-  console.log("Updating delivery job:", jobId, data);
 
   // Primary source of truth for the driver workflow.
   // If this fails, surface the real Firestore error to the user.
   await updateDoc(doc(db, "deliveryJobs", jobId), data);
 
-  console.log("Delivery job updated successfully:", jobId);
 
   // Secondary sync to the main order.
   // A permission problem here must NOT make the driver submission look failed
   // because deliveryJobs was already saved successfully.
   try {
     await updateDoc(doc(db, "orders", orderId), data);
-    console.log("Order synced successfully:", orderId);
   } catch (error) {
     console.warn(
       "Order sync skipped after successful delivery job update:",

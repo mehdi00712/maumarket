@@ -36,6 +36,30 @@ const NAV_LOGO_DESKTOP_HEIGHT = "74px";
 const NAV_LOGO_MOBILE_WIDTH = "132px";
 const NAV_LOGO_MOBILE_HEIGHT = "58px";
 
+const NAV_ICONS = {
+  "⌂": "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
+  "◇": "M4 9h16l-1 11H5zM8 9V7a4 4 0 018 0v2",
+  "♡": "M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z",
+  "▣": "M4 5h16v14H4zM4 10h16",
+  "□": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+  "○": "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+  "⚙": "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4",
+  "👥": "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 010 6M18 15c2 1 3 3 3 5",
+  "⭐": "M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z",
+  "▸": "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z",
+  "⌁": "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
+  "₨": "M4 7h16v11H4zM12 15a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
+  "↗": "M10 4h9v16h-9M4 12h10M11 9l3 3-3 3",
+  "+": "M12 5v14M5 12h14",
+  "×": "M14 4H5v16h9M10 12h10M17 9l3 3-3 3",
+};
+
+function navIcon(icon) {
+  const path = NAV_ICONS[icon];
+  if (!path) return "";
+  return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+
 let currentUser = null;
 let currentRole = "guest";
 let userData = null;
@@ -124,7 +148,7 @@ function buildResponsiveNav() {
   mobileSearch.innerHTML = `
     <form id="mmMobileSearchForm" class="mm-mobile-search">
       <input id="mmMobileSearchInput" type="search" placeholder="Search products and services..." autocomplete="off">
-      <button type="submit" aria-label="Search">⌕</button>
+      <button type="submit">Search</button>
     </form>
   `;
 
@@ -761,6 +785,87 @@ function injectNavLogoStyles() {
         min-height: 50px !important;
       }
     }
+  
+    /* Compact header (2027 redesign) */
+    #mmSharedNav.mm-nav {
+      background: #14123a !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      max-width: none !important;
+      border-radius: 0 !important;
+      left: 0 !important;
+      transform: none !important;
+    }
+    #mmSharedNav .mm-nav-inner {
+      width: min(1240px, 100% - 32px) !important;
+      max-width: none !important;
+      min-height: 68px !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 16px !important;
+    }
+    #mmSharedNav .mm-logo.mm-brand-logo,
+    #mmSharedNav .mm-logo.mm-brand-logo img {
+      width: 150px !important;
+      min-width: 0 !important;
+      height: 48px !important;
+    }
+    #mmSharedNav .mm-search {
+      flex: 1 1 260px !important;
+      min-width: 0 !important;
+      width: auto !important;
+      max-width: 560px !important;
+      height: 44px !important;
+      margin: 0 !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
+    }
+    #mmSharedNav .mm-desktop-links {
+      margin-left: auto !important;
+      gap: 4px !important;
+      flex: 0 0 auto !important;
+      flex-wrap: nowrap !important;
+    }
+    #mmSharedNav .mm-desktop-links a {
+      padding: 10px 12px !important;
+      border-radius: 8px !important;
+      background: transparent !important;
+      font-size: 15px !important;
+      font-weight: 600 !important;
+      color: #ffffff !important;
+    }
+    #mmSharedNav .mm-desktop-links a:hover,
+    #mmSharedNav .mm-desktop-links a.active {
+      background: rgba(255, 255, 255, 0.14) !important;
+    }
+    #mmSharedNav .mm-icon-btn,
+    #mmSharedNav .mm-cart-btn {
+      position: relative !important;
+      flex: 0 0 44px !important;
+      width: 44px !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      border-radius: 8px !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+    #mmSharedNav .mm-icon-btn span { background: #ffffff !important; }
+    #mmSideMenu.mm-side-menu { border-radius: 0 !important; }
+    #mmMobileSearch.mm-mobile-search-wrap {
+      width: calc(100% - 32px) !important;
+      margin: 12px auto 0 !important;
+      padding: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    @media (max-width: 980px) {
+      #mmSharedNav .mm-nav-inner { min-height: 60px !important; }
+      #mmSharedNav .mm-logo.mm-brand-logo { flex: 0 0 auto !important; }
+      #mmSharedNav .mm-cart-btn { margin-left: auto !important; }
+    }
   `;
 
   document.head.appendChild(style);
@@ -859,7 +964,7 @@ function renderMobileLink(link) {
   if (link.isButton) {
     return `
       <button class="mm-mobile-link" data-action="${escapeHtml(link.action)}" type="button">
-        <span>${link.icon || ""}</span>
+        <span>${navIcon(link.icon)}</span>
         <strong>${escapeHtml(link.label)}</strong>
       </button>
     `;
@@ -867,7 +972,7 @@ function renderMobileLink(link) {
 
   return `
     <a class="mm-mobile-link" href="${escapeHtml(link.href)}" aria-label="${escapeHtml(link.label)}">
-      <span>${link.icon || ""}</span>
+      <span>${navIcon(link.icon)}</span>
       <strong>${escapeHtml(link.label)}</strong>
     </a>
   `;
@@ -876,7 +981,7 @@ function renderMobileLink(link) {
 function renderBottomLink(link) {
   return `
     <a class="mm-bottom-link" href="${escapeHtml(link.href)}" aria-label="${escapeHtml(link.label)}">
-      <span>${link.icon}</span>
+      <span>${navIcon(link.icon)}</span>
       <small>${escapeHtml(link.label)}</small>
     </a>
   `;
@@ -894,15 +999,14 @@ function getLinksForRole() {
   if (currentRole === "admin") {
     return [
       { label: "Admin", icon: "⚙", href: "dashboard.html" },
-      { label: "Users", icon: "👥", href: "admin-users.html" },
+      { label: "Users", icon: "👥", href: "admin-users.html", desktop: false },
       { label: "Products", icon: "□", href: "admin-products.html" },
       { label: "Payments", icon: "▣", href: "admin-payments.html" },
-      { label: "Featured", icon: "⭐", href: "admin-featured-shops.html" },
       { label: "Delivery", icon: "▸", href: "admin-delivery.html" },
-      { label: "Analytics", icon: "⌁", href: "admin-analytics.html" },
-      { label: "Featured Shops", icon: "⭐", href: "admin-featured-shops.html" },
+      { label: "Analytics", icon: "⌁", href: "admin-analytics.html", desktop: false },
+      { label: "Featured Shops", icon: "⭐", href: "admin-featured-shops.html", desktop: false },
       { label: "Marketplace", icon: "⌂", href: "products.html", desktop: false },
-      { label: "Logout", icon: "×", isButton: true, action: "logout" }
+      { label: "Logout", icon: "×", isButton: true, action: "logout", desktop: false }
     ];
   }
 
@@ -911,10 +1015,10 @@ function getLinksForRole() {
       { label: "Marketplace", icon: "⌂", href: "products.html" },
       { label: "Business", icon: "▣", href: "seller.html" },
       { label: "Orders", icon: "□", href: "seller-orders.html" },
-      { label: "Earnings", icon: "₨", href: "seller-earnings.html" },
-      { label: "Analytics", icon: "⌁", href: "seller-analytics.html" },
+      { label: "Earnings", icon: "₨", href: "seller-earnings.html", desktop: false },
+      { label: "Analytics", icon: "⌁", href: "seller-analytics.html", desktop: false },
       { label: "Dashboard", icon: "○", href: "dashboard.html" },
-      { label: "Logout", icon: "×", isButton: true, action: "logout" }
+      { label: "Logout", icon: "×", isButton: true, action: "logout", desktop: false }
     ];
   }
 
@@ -923,7 +1027,7 @@ function getLinksForRole() {
     { label: "Wishlist", icon: "♡", href: "wishlist.html" },
     { label: "Orders", icon: "□", href: "my-orders.html" },
     { label: "My Account", icon: "○", href: "dashboard.html" },
-    { label: "Cart", icon: "▣", href: "cart.html" },
+    { label: "Cart", icon: "▣", href: "cart.html", desktop: false },
     { label: "Logout", icon: "×", isButton: true, action: "logout", desktop: false }
   ];
 }

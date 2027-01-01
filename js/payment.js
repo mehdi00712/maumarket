@@ -64,9 +64,9 @@ async function loadOrder() {
   orderBox.innerHTML = `
     <div class="order-card">
       <h3>Order #${orderId.slice(0, 8)}</h3>
-      <p><strong>Total to pay:</strong> Rs ${currentOrder.grandTotal}</p>
-      <p><strong>Payment status:</strong> ${currentOrder.paymentStatus}</p>
-      <p><strong>Order status:</strong> ${currentOrder.orderStatus}</p>
+      <p><strong>Total to pay:</strong> Rs ${Number(currentOrder.grandTotal || 0)}</p>
+      <p><strong>Payment status:</strong> ${escapeHtml(currentOrder.paymentStatus || "")}</p>
+      <p><strong>Order status:</strong> ${escapeHtml(currentOrder.orderStatus || "")}</p>
     </div>
   `;
 
@@ -97,8 +97,9 @@ submitPaymentBtn.addEventListener("click", async () => {
 
     await updateDoc(doc(db, "orders", orderId), {
       paymentProofUrl: proofUrl,
+      // orderStatus is controlled by admins: the security rules reject the
+      // whole update if a customer tries to send it.
       paymentStatus: "submitted",
-      orderStatus: "Payment Submitted",
       paymentSubmittedAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     });
@@ -113,3 +114,12 @@ submitPaymentBtn.addEventListener("click", async () => {
     submitPaymentBtn.disabled = false;
   }
 });
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
