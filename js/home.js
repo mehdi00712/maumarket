@@ -61,10 +61,27 @@ async function loadHomeProducts() {
     }
 
     shelf.replaceChildren(...products.map(createShelfCard));
+    showHeroProduct(products.find((product) => product.imageUrl));
   } catch (error) {
     console.warn("Homepage products could not load:", error);
     showShelfMessage("Products could not load. Refresh the page to try again.");
   }
+}
+
+function showHeroProduct(product) {
+  const hero = document.getElementById("heroProduct");
+  if (!hero || !product) return;
+
+  const image = document.createElement("img");
+  image.src = product.imageUrl;
+  image.alt = product.title || "Product";
+
+  const label = document.createElement("span");
+  label.textContent = product.title || "New product";
+
+  hero.href = `product-details.html?id=${encodeURIComponent(product.id)}`;
+  hero.replaceChildren(image, label);
+  hero.hidden = false;
 }
 
 function createShelfCard(product) {

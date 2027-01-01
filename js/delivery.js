@@ -725,14 +725,14 @@ function printDeliveryNote(job) {
           }
 
           .print-head {
-            border-bottom: 3px solid #4f35f5;
+            border-bottom: 3px solid #0b5d4e;
             padding-bottom: 16px;
             margin-bottom: 24px;
           }
 
           .print-head h1 {
             margin: 0;
-            color: #4f35f5;
+            color: #0b5d4e;
           }
 
           .print-grid {
@@ -782,7 +782,7 @@ function printDeliveryNote(job) {
           }
 
           .map-link {
-            color: #4f35f5;
+            color: #0b5d4e;
             font-weight: bold;
           }
         </style>

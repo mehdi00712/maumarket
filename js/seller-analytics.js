@@ -509,8 +509,8 @@ function drawLineChart(canvas, data, options = {}) {
   }
 
   const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
-  gradient.addColorStop(0, "rgba(79, 53, 245, 0.22)");
-  gradient.addColorStop(1, "rgba(79, 53, 245, 0.02)");
+  gradient.addColorStop(0, "rgba(11,93,78, 0.22)");
+  gradient.addColorStop(1, "rgba(11,93,78, 0.02)");
 
   ctx.beginPath();
 
@@ -538,7 +538,7 @@ function drawLineChart(canvas, data, options = {}) {
     else ctx.lineTo(x, y);
   });
 
-  ctx.strokeStyle = "#4f35f5";
+  ctx.strokeStyle = "#0b5d4e";
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -552,7 +552,7 @@ function drawLineChart(canvas, data, options = {}) {
     ctx.fill();
 
     ctx.beginPath();
-    ctx.fillStyle = "#4f35f5";
+    ctx.fillStyle = "#0b5d4e";
     ctx.arc(x, y, 3, 0, Math.PI * 2);
     ctx.fill();
 
@@ -601,7 +601,7 @@ function drawBarChart(canvas, data, options = {}) {
     const x = padding.left + index * (chartWidth / data.length) + gap / 2;
     const y = padding.top + chartHeight - barHeight;
 
-    ctx.fillStyle = "#4f35f5";
+    ctx.fillStyle = "#0b5d4e";
     roundRect(ctx, x, y, barWidth, barHeight, 8);
     ctx.fill();
 
@@ -637,7 +637,7 @@ function drawDonutChart(canvas, counts) {
   }
 
   const isMobile = width < 520;
-  const colors = ["#4f35f5", "#f59e0b", "#16a34a", "#2563eb", "#dc2626", "#9333ea"];
+  const colors = ["#0b5d4e", "#f59e0b", "#16a34a", "#2563eb", "#dc2626", "#0b6150"];
   const total = entries.reduce((sum, entry) => sum + Number(entry[1] || 0), 0);
 
   const cx = isMobile ? width / 2 : width * 0.34;
