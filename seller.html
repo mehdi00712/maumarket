@@ -129,7 +129,7 @@
     }
   </style>
 
-  <link rel="stylesheet" href="theme.css?v=2">
+  <link rel="stylesheet" href="theme.css?v=4">
 </head>
 
 <body>
@@ -358,6 +358,13 @@
   <!-- =====================================================
        PRODUCT SLOTS
   ====================================================== -->
+
+  <nav class="quick-actions" aria-label="What do you want to do?">
+    <a href="#add-product" data-open-tab="sellerAddProductTab"><strong>Add a product</strong><span>Photo, price, sizes and stock</span></a>
+    <a href="seller-orders.html"><strong>Pack orders</strong><span>See what customers bought</span></a>
+    <a href="#products" data-open-tab="sellerProductsTab"><strong>Update stock or price</strong><span>Edit or hide your products</span></a>
+    <a href="seller-earnings.html"><strong>See your earnings</strong><span>What you earned from each order</span></a>
+  </nav>
 
   <section class="form-card seller-slots-card">
 
@@ -943,89 +950,12 @@
         </span>
 
         <h2 id="formTitle">
-          Add Product / Service
+          Add a product
         </h2>
 
         <p>
-          Publish products and services under MauMarket. Your business identity is not shown publicly to buyers.
+          Add a photo, your price and your stock. You can change everything later.
         </p>
-
-      </div>
-
-    </div>
-
-    <!-- ===================================================
-         PRICING PREVIEW
-    ==================================================== -->
-
-    <div class="commission-info-box seller-pricing-preview">
-
-      <div>
-
-        <span class="section-kicker">
-          Automatic Pricing
-        </span>
-
-        <h3>
-          Pricing Preview
-        </h3>
-
-        <p>
-          Enter the amount you want to receive. MauMarket automatically
-          calculates the final price shown to customers.
-        </p>
-
-      </div>
-
-      <div class="commission-example">
-
-        <div>
-
-          <span>
-            Seller Price
-          </span>
-
-          <strong id="sellerPricePreview">
-            Rs 0
-          </strong>
-
-          <small>
-            Amount you receive
-          </small>
-
-        </div>
-
-        <div>
-
-          <span>
-            MauMarket
-          </span>
-
-          <strong id="commissionPreview">
-            Rs 0
-          </strong>
-
-          <small>
-            Platform commission
-          </small>
-
-        </div>
-
-        <div>
-
-          <span>
-            Customer Price
-          </span>
-
-          <strong id="buyerPricePreview">
-            Rs 0
-          </strong>
-
-          <small>
-            Price visible to buyers
-          </small>
-
-        </div>
 
       </div>
 
@@ -1055,14 +985,12 @@
 
       <div class="form-group">
 
-        <label for="itemTitle">
-          Title
-        </label>
+        <label for="itemTitle">Product name</label>
 
         <input
           id="itemTitle"
           type="text"
-          placeholder="Example: Wireless Headphones"
+          placeholder="Example: Oversized cotton T-shirt"
           maxlength="120"
         >
 
@@ -1076,7 +1004,7 @@
 
         <textarea
           id="itemDescription"
-          placeholder="Describe the product or service"
+          placeholder="Fabric, fit, how to wash it, what is included"
           maxlength="2000"
         ></textarea>
 
@@ -1088,7 +1016,7 @@
       >
 
         <label for="itemPrice">
-          Base Seller Price
+          Your price (Rs)
         </label>
 
         <input
@@ -1096,11 +1024,11 @@
           type="number"
           min="0"
           step="0.01"
-          placeholder="Default price you want to receive"
+          placeholder="What you want to receive, example: 800"
         >
 
         <small class="muted">
-          Used when the listing has no options. When options are enabled, each option can have its own seller price.
+          If the product has sizes, you can set a price for each one below.
         </small>
 
       </div>
@@ -1111,7 +1039,7 @@
       >
 
         <label for="itemStock">
-          Base Stock Quantity
+          How many do you have?
         </label>
 
         <input
@@ -1119,11 +1047,11 @@
           type="number"
           min="0"
           step="1"
-          placeholder="Default stock quantity"
+          placeholder="Example: 10"
         >
 
         <small class="muted">
-          Used when the listing has no options. Option stock is tracked separately when options are enabled.
+          If the product has sizes, count each size separately below.
         </small>
 
       </div>
@@ -1145,17 +1073,13 @@
           </option>
         </select>
 
-        <small class="muted">
-          Categories are managed by MauMarket administrators.
-        </small>
+        
 
       </div>
 
       <div class="form-group">
 
-        <label for="serviceArea">
-          Service Area
-        </label>
+        <label for="serviceArea">Where is it collected from?</label>
 
         <input
           id="serviceArea"
@@ -1165,16 +1089,14 @@
         >
 
         <small class="muted">
-          Used internally for delivery and service planning.
+          Town or village, so we can plan the pickup.
         </small>
 
       </div>
 
       <div class="form-group seller-listing-images-field">
 
-        <label for="itemImages">
-          Product Images
-        </label>
+        <label for="itemImages">Photos</label>
 
         <input
           id="itemImages"
@@ -1184,8 +1106,7 @@
         >
 
         <small class="muted">
-          Upload up to 3 images. The first image is used as the main marketplace image.
-          Do not include phone numbers, addresses, shop names or social-media details.
+          Up to 3 photos. The first one is the main photo. Use daylight and show someone wearing it if you can. No phone numbers or social media names.
         </small>
 
         <!-- Kept for compatibility while older products are migrated. -->
@@ -1222,6 +1143,68 @@
     </div>
 
     <!-- ===================================================
+         PRICING PREVIEW
+    ==================================================== -->
+
+    <div class="commission-info-box seller-pricing-preview">
+
+      <div>
+
+        <span class="section-kicker">
+          Automatic Pricing
+        </span>
+
+        <h3>What the customer pays</h3>
+
+        <p>
+          You receive your full price. MauMarket adds 10% on top for the customer.
+        </p>
+
+      </div>
+
+      <div class="commission-example">
+
+        <div>
+
+          <span>You receive</span>
+
+          <strong id="sellerPricePreview">
+            Rs 0
+          </strong>
+
+          
+
+        </div>
+
+        <div>
+
+          <span>MauMarket 10%</span>
+
+          <strong id="commissionPreview">
+            Rs 0
+          </strong>
+
+          
+
+        </div>
+
+        <div>
+
+          <span>Customer pays</span>
+
+          <strong id="buyerPricePreview">
+            Rs 0
+          </strong>
+
+          
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ===================================================
          SIZE + COLOUR VARIANTS
     ==================================================== -->
 
@@ -1243,9 +1226,7 @@
           </h3>
 
           <p>
-            Add a size, then add one or more colours under that same size.
-            Every size and colour combination can have its own seller price,
-            stock, product code and image.
+            Add each size on its own: one for S, one for M, one for L. Do not write "S, M, L, XL" in one box, because the customer could not choose.
           </p>
 
         </div>
@@ -1258,7 +1239,7 @@
           >
 
           <span>
-            This product has sizes and colours
+            This product has sizes or colours
           </span>
 
         </label>
@@ -1338,7 +1319,7 @@
               class="item-size-name"
               type="text"
               maxlength="80"
-              placeholder="Example: Small, Medium, Large"
+              placeholder="One size only, example: Medium"
             >
 
           </div>
@@ -1353,7 +1334,7 @@
               class="item-size-value"
               type="text"
               maxlength="40"
-              placeholder="Example: S, M, L, 42, 45"
+              placeholder="Example: M or 42"
             >
 
           </div>
@@ -1472,8 +1453,7 @@
           <div class="form-group">
 
             <label>
-              Seller Price
-            </label>
+              Your price (Rs)</label>
 
             <input
               class="item-option-price"
@@ -1544,9 +1524,7 @@
         id="saveItemBtn"
         type="button"
         class="btn"
-      >
-        Add Item
-      </button>
+      >Publish product</button>
 
       <button
         id="cancelEditBtn"
@@ -1591,11 +1569,11 @@
         </span>
 
         <h2>
-          Your Items
+          Your products
         </h2>
 
         <p>
-          Edit, hide, activate or delete your products and services.
+          Update stock after you sell something outside MauMarket.
         </p>
 
       </div>
@@ -1617,6 +1595,15 @@
   </div>
 
 </main>
+
+<script>
+  document.querySelectorAll("[data-open-tab]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      document.getElementById(link.dataset.openTab)?.click();
+    });
+  });
+</script>
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -1787,7 +1774,7 @@
   src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 ></script>
 
-<script type="module" src="js/seller.js?v=20270101"></script>
+<script type="module" src="js/seller.js?v=20270102"></script>
 <script src="js/footer.js?v=2"></script>
 
 </body>

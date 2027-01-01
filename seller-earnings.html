@@ -5,38 +5,34 @@
   <title>Seller Earnings | MauMarket</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="theme.css?v=2">
+  <link rel="stylesheet" href="theme.css?v=4">
 </head>
 <body>
 
 
 
 <main class="container">
-  <h1>Your Earnings</h1>
-
-  <section class="cards">
-    <div class="card">
-      <h3>Total Sales</h3>
-      <h2>Rs <span id="sellerSales">0</span></h2>
+  <header class="work-head">
+    <div>
+      <h1>Your earnings</h1>
+      <p>Only orders with a confirmed payment are counted. You keep your full price.</p>
     </div>
+  </header>
 
-    <div class="card">
-      <h3>Your Earnings</h3>
-      <h2>Rs <span id="sellerEarnings">0</span></h2>
-    </div>
-
-    <div class="card">
-      <h3>MauMarket Commission</h3>
-      <h2>Rs <span id="sellerCommission">0</span></h2>
-    </div>
+  <section class="earn-summary">
+    <div class="main"><span>You earned</span><strong>Rs <span id="sellerEarnings">0</span></strong></div>
+    <div><span>Customers paid for your items</span><strong>Rs <span id="sellerSales">0</span></strong></div>
+    <div><span>MauMarket commission</span><strong>Rs <span id="sellerCommission">0</span></strong></div>
   </section>
 
-  <h2>Your Verified Orders</h2>
-  <div id="sellerEarningsOrders">Loading...</div>
+  <section class="work-list" aria-label="Paid orders">
+    <h2>Paid orders</h2>
+    <div id="sellerEarningsOrders">Loading...</div>
+  </section>
 </main>
 
 <script type="module" src="js/nav.js?v=7"></script>
-<script type="module" src="js/seller-earnings.js?v=20270101"></script>
+<script type="module" src="js/seller-earnings.js?v=20270102"></script>
 
 <script src="js/footer.js?v=2"></script>
 </body>
