@@ -1329,6 +1329,13 @@ function setSelectedLocation(lat, lng, address) {
     selectedAddressText.textContent = address;
   }
 
+  const locationStatus = document.getElementById("selectedLocationStatus");
+
+  if (locationStatus) {
+    locationStatus.textContent = "Pin set";
+    locationStatus.classList.add("is-set");
+  }
+
   if (checkoutMarker && checkoutMap) {
     const position = {
       lat,
